@@ -25,8 +25,12 @@ jobs:
             echo "Files in repo root:"; ls -la "$GITHUB_WORKSPACE"
             S=$(find "$GITHUB_WORKSPACE" -maxdepth 4 -name settings.gradle.kts | head -1)
             if [ -z "$S" ] || [ ! -d "$(dirname "$S")/ZalithLauncher" ]; then
-              echo "ERROR: ZalithLauncher project not found in this repo."
-              echo "Upload the CONTENTS of the project (gradlew, settings.gradle.kts, ZalithLauncher folder, ...) - not a .zip file."
+              echo "Project not in your repo - downloading ZalithLauncher source instead."
+              git clone --depth 1 https://github.com/ZalithLauncher/ZalithLauncher.git "$GITHUB_WORKSPACE/zl_src"
+              S="$GITHUB_WORKSPACE/zl_src/settings.gradle.kts"
+            fi
+            if [ ! -f "$S" ] || [ ! -d "$(dirname "$S")/ZalithLauncher" ]; then
+              echo "ERROR: could not find or download the ZalithLauncher project."
               exit 1
             fi
             echo "PROJECT_DIR=$(dirname "$S")" >> "$GITHUB_ENV"
